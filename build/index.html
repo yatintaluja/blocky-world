@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blocky World</title>
+<link rel="stylesheet" href="main.css">
+<script>
+  window.hostBridge = Object.freeze({
+    initialRoute: decodeURIComponent(location.hash.slice(1) || '/'),
+    route: function (path) {
+      if (typeof path === 'string' && path.charAt(0) === '/' && path.slice(0,2) !== '//' && path.length <= 2048) {
+        try { history.replaceState(null, '', '#' + path); } catch (e) {}
+      }
+    },
+    asset: function (p) { return p; },
+    request: function () { return Promise.resolve({ status: 'unavailable' }); },
+    live: false
+  });
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script src="main.js"></script>
+</body>
+</html>
