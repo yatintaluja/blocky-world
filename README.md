@@ -1,5 +1,7 @@
 # Blocky World
 
+[![CI](https://github.com/yatintaluja/blocky-world/actions/workflows/ci.yml/badge.svg)](https://github.com/yatintaluja/blocky-world/actions/workflows/ci.yml)
+
 A block-building game in the Minecraft style, made for young children. Creative and
 Survival modes, five worlds, an inventory with crafting, selectable characters, and
 copy/paste save codes.
@@ -72,6 +74,23 @@ npm run typecheck
 `npm install` brings TypeScript and the React types; there is no bundler and the app
 cannot be built. `npm run typecheck` passes clean on the whole of `src/`, `App.tsx`
 included, because the stubbed components are typed `any`.
+
+## Tests
+
+```bash
+npm install
+npx playwright install chromium   # once: downloads the test browser
+npm test
+```
+
+`npm test` serves `build/` and drives the shipped page in a real browser: the start
+screen lists the five worlds and the five characters, Creative mode starts and the
+canvas renders a WebGL frame, and clicking a hotbar slot moves the selection. It tests
+the artifact this repo actually ships, so a broken build fails the run even though
+`src/` cannot be built here.
+
+`.github/workflows/ci.yml` runs the type check and the smoke test on every push and
+pull request to `main`.
 
 ## Features
 
