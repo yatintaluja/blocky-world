@@ -1,0 +1,19 @@
+{
+  "name": "blocky-world",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Minecraft-style block-building game for kids",
+  "scripts": {
+    "serve": "npx --yes serve build -l 8000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.9.3"
+  }
+}
