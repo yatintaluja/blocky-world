@@ -6,8 +6,9 @@ A block-building game in the Minecraft style, made for young children. Creative 
 Survival modes, five worlds, an inventory with crafting, selectable characters, and
 copy/paste save codes.
 
-The playable page is included in this repo as a compiled build. The source of the UI
-layer is not. Read [What is not in this repo](#what-is-not-in-this-repo) first.
+The page in `build/` is built from `src/` in this repo with Vite, and the build is
+committed so the page runs from a clone with no install. See
+[How it is built](#how-it-is-built).
 
 ## Why it was built
 
@@ -23,38 +24,51 @@ fall, which is softened on purpose.
 
 ## Run it locally
 
-No install and no build step. The compiled page is in `build/`.
+From source:
 
 ```bash
-git clone <repo-url> blocky-world
-cd blocky-world/build
-python3 -m http.server 8000
+npm ci
+npm run dev        # http://localhost:5174
+```
+
+The shipped page, with no install at all:
+
+```bash
+cd build && python3 -m http.server 8000
 ```
 
 Open <http://localhost:8000>. Any static file server works, for example
-`npx serve build -l 8000`. The page also opens straight from disk in Chrome, but serve
-it over http so it behaves exactly as it does on the live page: the bundle uses a hash
-router and relative asset paths, and anything that later fetches data will need http.
+`npx serve build -l 8000`. Serve it over http rather than opening the file from disk, so
+it behaves as it does on the live page: relative asset paths, and anything that later
+fetches data will need http.
+
+To rebuild `build/` from `src/`:
+
+```bash
+npm run build
+```
 
 ## What is in this repo
 
 | Path | What it is |
 | --- | --- |
-| `build/` | The compiled page. This is what runs. |
+| `build/` | The compiled page, committed: `index.html`, `blocks.js`, `blocks.css` |
 | `src/engine.ts` | The engine: world generation, meshing, physics, movement, inventory, crafting, save codes |
 | `src/App.tsx` | The UI layer: menus, world picker, character picker, settings, save codes |
+| `src/main.tsx` | Mounts the app |
+| `src/host/` | The file router and its styles |
 | `src/style.css` | Styles |
+| `vite.config.ts` | Build config: output in `build/`, fixed asset names `blocks.js` and `blocks.css` |
+| `tests/smoke.test.mjs` | Browser smoke test of the shipped page |
 
-## What is not in this repo
+## How it is built
 
-`src/` is reference source, not a buildable project:
+Vite builds `src/` into `build/` with fixed asset names, `blocks.js` and `blocks.css`,
+and clears the directory first, so `npm run build` regenerates the whole of `build/`.
+The committed build is byte-identical to the output of a fresh build from the committed
+source, and CI fails if the two ever differ.
 
-1. **The UI component library is not included.** `src/App.tsx` was written against a
-   private component library. In this archive those imports are replaced with
-   `declare const CloseButton: any, ...` stubs, so the file type-checks and reads as
-   written, but the stubs do not exist at runtime and the page throws on first render.
-2. **The page mount file is omitted.**
-3. **`build/` is compiled output**, minified, not editable source.
+`build/` is minified output, not editable source. Change `src/` and rebuild.
 
 ## Using the engine on its own
 
@@ -67,18 +81,16 @@ buildable version.
 ## Type checking
 
 ```bash
-npm install
+npm ci
 npm run typecheck
 ```
 
-`npm install` brings TypeScript and the React types; there is no bundler and the app
-cannot be built. `npm run typecheck` passes clean on the whole of `src/`, `App.tsx`
-included, because the stubbed components are typed `any`.
+`npm run typecheck` runs `tsc --noEmit` over the source and passes clean.
 
 ## Tests
 
 ```bash
-npm install
+npm ci
 npx playwright install chromium   # once: downloads the test browser
 npm test
 ```
@@ -86,11 +98,11 @@ npm test
 `npm test` serves `build/` and drives the shipped page in a real browser: the start
 screen lists the five worlds and the five characters, Creative mode starts and the
 canvas renders a WebGL frame, and clicking a hotbar slot moves the selection. It tests
-the artifact this repo actually ships, so a broken build fails the run even though
-`src/` cannot be built here.
+the artifact this repo actually ships.
 
-`.github/workflows/ci.yml` runs the type check and the smoke test on every push and
-pull request to `main`.
+`.github/workflows/ci.yml` runs on every push and pull request to `main`: it installs
+from the lockfile, type checks, rebuilds the page, fails if the committed `build/`
+differs from that fresh build, then runs the smoke test.
 
 ## Features
 

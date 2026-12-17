@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// The compiled page lands in build/ with stable file names (index.html, app.js, app.css).
+// The compiled page lands in build/ with stable file names (index.html, blocks.js, blocks.css).
 export default defineConfig({
     plugins: [react()],
     base: './',
@@ -11,11 +11,11 @@ export default defineConfig({
         target: 'es2020',
         rollupOptions: {
             output: {
-                entryFileNames: 'app.js',
+                entryFileNames: 'blocks.js',
                 chunkFileNames: '[name].js',
                 assetFileNames: info => {
                     const names = (info as any).names || [(info as any).name || ''];
-                    return names.some((n: string) => n.endsWith('.css')) ? 'app.css' : 'assets/[name][extname]';
+                    return names.some((n: string) => n.endsWith('.css')) ? 'blocks.css' : 'assets/[name][extname]';
                 },
             },
         },
