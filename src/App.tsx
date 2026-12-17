@@ -1,8 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-// Archive note: this file originally imported UI components from a private component
-// library that is not part of this archive. The identifiers below stand in for them so the
-// UI code can be read as written; it will not compile or run without that library.
-declare const CloseButton: any, Closing: any, CopyButton: any, FileButton: any, FileCard: any, Group: any, Header: any, NumberedList: any;
+import { CloseButton, Closing, CopyButton, FileButton, FileCard, Group, Header, NumberedList } from './host';
 import { startGame, HOTBAR_META, RECIPES, WORLD_TYPES, CHARACTERS, TOOLS, blockName, isOre, type GameHandle, type GameMode, type WorldType, type ToolId, type Tools } from './engine';
 
 export function App() {
@@ -313,6 +310,7 @@ export function App() {
                 })}
             </div>
 
+            {(menuOpen || settingsOpen || saveOpen || craftOpen || bagOpen) ? <div className="bw-scrim" aria-hidden /> : null}
             {menuOpen ? <div className="bw-panel" role="dialog" aria-label="Menu">
                 <CloseButton onClick={() => setMenuOpen(false)} />
                 <p className="bw-panel-title">Menu</p>
