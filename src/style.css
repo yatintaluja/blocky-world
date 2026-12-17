@@ -113,7 +113,9 @@
     }
     .bw-mini { padding: 8px 10px; min-height: 40px; font-size: 14px; }
     .bw-hearts { top: 8px; left: 10px; font-size: 16px; }
-    .bw-hint { top: 56px; font-size: 13px; max-width: 80%; }
+    /* the tool chip moves to top:52px on a phone; keep the hint below it so a
+       message is never painted under the chip */
+    .bw-hint { top: 96px; font-size: 13px; max-width: 80%; }
     .bw-actions { right: 8px; bottom: 80px; gap: 6px; }
     .bw-btn { min-width: 88px; padding: 9px 12px; min-height: 46px; font-size: 14px; }
     .bw-joy { width: 104px; height: 104px; bottom: 80px; left: 10px; }
