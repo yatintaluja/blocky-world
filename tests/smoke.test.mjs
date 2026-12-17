@@ -106,3 +106,35 @@ test('the hotbar renders every block and the selection moves', async () => {
   assert.notEqual(before, after, 'clicking a hotbar slot did not change the held block');
   await page.close();
 });
+test('a message never sits under the tool chip on a phone', async () => {
+  // The hint is how the game talks to a player: "Creative: endless blocks, and
+  // you can fly!", "Stand beside the bed, then tap Sleep." On a phone the tool
+  // chip moves down into the same band, so a message can be painted underneath
+  // it and the child reads half a sentence. Assert the two never overlap.
+  const { page, errors } = await openGame();
+  await page.getByRole('button', { name: 'Creative', exact: true }).click();
+  await page.waitForSelector('.bw-start', { state: 'detached', timeout: 15000 });
+  const hint = page.locator('.bw-hint');
+  await hint.waitFor({ state: 'visible', timeout: 5000 });
+  const boxes = await page.evaluate(() => {
+    const h = document.querySelector('.bw-hint');
+    const t = document.querySelector('.bw-tool');
+    if (!h || !t) return null;
+    const a = h.getBoundingClientRect();
+    const b = t.getBoundingClientRect();
+    return {
+      text: h.innerText.trim(),
+      overlapW: Math.round(Math.min(a.right, b.right) - Math.max(a.left, b.left)),
+      overlapH: Math.round(Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)),
+      hint: [Math.round(a.top), Math.round(a.bottom)],
+      chip: [Math.round(b.top), Math.round(b.bottom)],
+    };
+  });
+  assert.ok(boxes, 'the message or the tool chip was not on screen');
+  assert.ok(
+    !(boxes.overlapW > 0 && boxes.overlapH > 0),
+    `the message "${boxes.text}" is painted under the tool chip: ${boxes.overlapW}x${boxes.overlapH}px of overlap, message at ${boxes.hint}, chip at ${boxes.chip}`,
+  );
+  assert.deepEqual(errors, [], 'the page threw while showing the message');
+  await page.close();
+});
