@@ -48,7 +48,9 @@ after(async () => {
 });
 
 async function openGame() {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  // A phone, because that is where the game is played: 390 wide with a finger,
+  // not a mouse. Touch has to be on for a test to tap the way a child does.
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   await page.goto(baseUrl, { waitUntil: 'load' });
@@ -106,7 +108,7 @@ test('the hotbar renders every block and the selection moves', async () => {
   assert.notEqual(before, after, 'clicking a hotbar slot did not change the held block');
   await page.close();
 });
-test('a message never sits under the tool chip on a phone', async () => {
+test('a message never sits under a control on a phone', async () => {
   // The hint is how the game talks to a player: "Creative: endless blocks, and
   // you can fly!", "Stand beside the bed, then tap Sleep." On a phone the tool
   // chip moves down into the same band, so a message can be painted underneath
@@ -116,25 +118,57 @@ test('a message never sits under the tool chip on a phone', async () => {
   await page.waitForSelector('.bw-start', { state: 'detached', timeout: 15000 });
   const hint = page.locator('.bw-hint');
   await hint.waitFor({ state: 'visible', timeout: 5000 });
+  // Every control, not just the chip: the message used to run underneath the
+  // Mine button in the right-hand action column, so half of it was unreadable.
   const boxes = await page.evaluate(() => {
     const h = document.querySelector('.bw-hint');
-    const t = document.querySelector('.bw-tool');
-    if (!h || !t) return null;
+    if (!h) return null;
     const a = h.getBoundingClientRect();
-    const b = t.getBoundingClientRect();
-    return {
-      text: h.innerText.trim(),
-      overlapW: Math.round(Math.min(a.right, b.right) - Math.max(a.left, b.left)),
-      overlapH: Math.round(Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)),
-      hint: [Math.round(a.top), Math.round(a.bottom)],
-      chip: [Math.round(b.top), Math.round(b.bottom)],
-    };
+    const hits = [];
+    for (const el of document.querySelectorAll('.bw-tool, .bw-btn, .bw-mini, .bw-slot, .bw-sky')) {
+      const b = el.getBoundingClientRect();
+      if (b.width < 1 || b.height < 1) continue;
+      const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const ht = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (w > 1 && ht > 1) hits.push(`${(el.getAttribute('aria-label') || el.innerText || '').trim().slice(0, 14)} (${Math.round(w)}x${Math.round(ht)}px)`);
+    }
+    return { text: h.innerText.trim(), hits, hint: [Math.round(a.left), Math.round(a.top), Math.round(a.width), Math.round(a.height)] };
   });
-  assert.ok(boxes, 'the message or the tool chip was not on screen');
-  assert.ok(
-    !(boxes.overlapW > 0 && boxes.overlapH > 0),
-    `the message "${boxes.text}" is painted under the tool chip: ${boxes.overlapW}x${boxes.overlapH}px of overlap, message at ${boxes.hint}, chip at ${boxes.chip}`,
-  );
+  assert.ok(boxes, 'the message was not on screen');
+  assert.deepEqual(boxes.hits, [], `the message "${boxes.text}" at ${boxes.hint} is painted under ${boxes.hits.join(', ')}`);
   assert.deepEqual(errors, [], 'the page threw while showing the message');
+  await page.close();
+});
+
+test('picking a world and a character is what the game starts in', async () => {
+  // Presence is not the point: tapping a world has to be the world the game runs.
+  // Each pick is made with a finger, the way a child makes it.
+  const { page, errors } = await openGame();
+  for (const [world, who] of [['Snow', 'Ruby'], ['Desert', 'Sunny'], ['Town', 'Bot']]) {
+    const pick = async (label) => {
+      const box = await page.locator(`.bw-world-btn:has-text("${label}")`).first().boundingBox();
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    };
+    await pick(world);
+    await pick(who);
+    const chosen = await page.evaluate(() => {
+      const on = [...document.querySelectorAll('.bw-world-btn-on')].map((el) => el.innerText.trim());
+      return on;
+    });
+    assert.deepEqual(chosen, [world, who], `tapping ${world} and ${who} left the start screen on ${chosen.join(', ')}`);
+  }
+  assert.deepEqual(errors, [], 'the page threw while picking a world');
+  await page.close();
+});
+
+test('every control on a phone is big enough to hit', async () => {
+  // A 26px-tall world button is a miss on a phone: the finger lands on the
+  // neighbour. 44px is the smallest comfortable target, so nothing may be under it.
+  const { page } = await openGame();
+  const small = await page.evaluate(() => [...document.querySelectorAll('.bw-world-btn, .bw-mini, .bw-slot, .bw-btn')]
+    .filter((el) => el.getBoundingClientRect().width > 0)
+    .map((el) => { const r = el.getBoundingClientRect(); return { t: (el.getAttribute('aria-label') || el.innerText || '').trim().slice(0, 16), h: Math.round(r.height) }; })
+    .filter((x) => x.h < 44));
+  assert.deepEqual(small, [], `controls under 44px tall: ${small.map((s) => `${s.t} ${s.h}px`).join(', ')}`);
   await page.close();
 });
