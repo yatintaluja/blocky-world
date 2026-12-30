@@ -172,3 +172,19 @@ test('every control on a phone is big enough to hit', async () => {
   assert.deepEqual(small, [], `controls under 44px tall: ${small.map((s) => `${s.t} ${s.h}px`).join(', ')}`);
   await page.close();
 });
+
+test('hero says safe and Play now starts the game with no phone overflow', async () => {
+  const { page, errors } = await openGame();
+  const hero = await page.evaluate(() => ({
+    trust: [...document.querySelectorAll('.bw-trust li')].map((el) => el.innerText.trim()),
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    play: (() => { const r = document.querySelector('.bw-play-now').getBoundingClientRect(); return { h: r.height, top: r.top }; })(),
+  }));
+  assert.deepEqual(hero.trust, ['No ads', 'No chat', 'No monsters', 'Nothing to buy']);
+  assert.ok(hero.overflow <= 0, `page overflows a phone by ${hero.overflow}px`);
+  assert.ok(hero.play.h >= 48, 'Play now is too small to tap');
+  await page.getByRole('button', { name: 'Play now', exact: true }).click();
+  await page.waitForSelector('.bw-start', { state: 'detached', timeout: 15000 });
+  assert.deepEqual(errors, [], 'the page threw after Play now');
+  await page.close();
+});

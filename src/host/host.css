@@ -4,10 +4,10 @@
    reads the --ds-* tokens and the .file-* class names below, so those stay. */
 
 :root {
-    --ds-page: #fbfaf7;
-    --ds-ink: #3a2f2c;
-    --ds-ink-2: #6d605a;
-    --ds-hairline: #e4ddd5;
+    --ds-page: #fdf3d8;
+    --ds-ink: #2b2118;
+    --ds-ink-2: #5a4632;
+    --ds-hairline: #e0cf9f;
     --chrome-max: 1040px;
     --chrome-pad: 36px;
     --chrome-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -20,7 +20,7 @@ body {
 }
 
 body {
-    background: var(--ds-page);
+    background: var(--ds-page); background-image: radial-gradient(rgba(43,33,24,.09) 1.2px, transparent 1.3px); background-size: 22px 22px;
     color: var(--ds-ink);
     font: 400 14px/1.65 var(--chrome-sans);
     -webkit-font-smoothing: antialiased;
@@ -31,7 +31,7 @@ body {
     box-sizing: border-box;
     max-width: var(--chrome-max);
     margin: 0 auto;
-    padding: var(--chrome-pad) var(--chrome-pad) 56px;
+    padding: 24px var(--chrome-pad) 56px;
 }
 
 .file-header {
@@ -62,8 +62,8 @@ body {
 
 .file-group-heading {
     margin: 0 0 4px;
-    font-size: 15px;
-    font-weight: 650;
+    font-size: 19px;
+    font-weight: 850;
     letter-spacing: 0.01em;
     color: var(--ds-ink);
 }
@@ -101,7 +101,7 @@ body {
     height: 24px;
     margin-top: 1px;
     border-radius: 50%;
-    background: #efe9e1;
+    background: #ffcf4d; border: 2px solid var(--ds-ink); border-radius: 8px; font-weight: 800;
     color: var(--ds-ink);
     font-size: 12px;
     font-weight: 600;
@@ -140,30 +140,33 @@ body {
 /* Small buttons, used by the sibling Blocky World build. */
 .file-button {
     appearance: none;
-    border: 1px solid var(--ds-hairline);
+    border: 2px solid var(--ds-ink);
     background: #fff;
     color: var(--ds-ink);
-    border-radius: 10px;
-    padding: 0 14px;
-    min-height: 40px;
+    border-radius: 14px;
+    padding: 0 16px;
+    min-height: 48px;
     font: 600 14px var(--chrome-sans);
     cursor: pointer;
 }
 
 .file-button-loud {
-    background: var(--ds-ink);
+    background: linear-gradient(180deg, #ffcf4d, #f2a007);
     border-color: var(--ds-ink);
-    color: #fff;
+    color: var(--ds-ink);
+    box-shadow: 0 4px 0 var(--ds-ink);
 }
+.file-button:active { transform: translateY(2px); }
+.file-button:focus-visible, .file-close:focus-visible { outline: 3px solid #14707a; outline-offset: 2px; }
 
 .file-close {
     appearance: none;
-    border: 1px solid var(--ds-hairline);
+    border: 2px solid var(--ds-ink);
     background: #fff;
     color: var(--ds-ink);
     border-radius: 50%;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     font-size: 20px;
     line-height: 1;
     cursor: pointer;
@@ -194,4 +197,4 @@ body {
     }
 }
 
-.file-button-compact { min-height: 36px; padding: 0 10px; font-size: 13px; }
+.file-button-compact { min-height: 44px; padding: 0 10px; font-size: 13px; }
