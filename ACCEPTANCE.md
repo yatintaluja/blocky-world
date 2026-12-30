@@ -35,3 +35,5 @@ A build is only good when every box holds at 390x844 and at 1280x800.
 ## Layout
 - [ ] At 390x844 and 1280x800 nothing is clipped and no control overlaps another.
 - [ ] Every visible control answers a hit test at its centre (elementFromPoint returns that control).
+- [ ] The top hero shows the animated blocks, the safety line and a big Play now that starts Creative, at both widths, with no sideways scroll.
+- [ ] With reduced motion on, the hero blocks sit still and Play still works.

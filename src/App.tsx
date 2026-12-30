@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CloseButton, Closing, CopyButton, FileButton, FileCard, Group, Header, NumberedList } from './host';
+import { CloseButton, Closing, CopyButton, FileButton, FileCard, Group, NumberedList } from './host';
 import { startGame, HOTBAR_META, RECIPES, WORLD_TYPES, CHARACTERS, TOOLS, blockName, isOre, type GameHandle, type GameMode, type WorldType, type ToolId, type Tools } from './engine';
 
 export function App() {
@@ -123,6 +123,8 @@ export function App() {
         g()?.newWorld(wtype);
         g()?.setMode(m);
         setStarted(true);
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.getElementById('bw-game')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
     };
 
     const showHint = (msg: string) => {
@@ -240,12 +242,30 @@ export function App() {
     };
 
     return <FileCard>
-        <Header
-            title="Blocky World"
-            fact="Mine, build, craft, dig for ores"
-            intro="A gentle block-building game: dig blocks, stack them into anything, craft tools, dig for shiny ores, build a bed to sleep in, and watch the sun go down. No monsters, no ads, nothing to buy."
-        />
-        <div className="bw-stage">
+        <header className="bw-hero">
+            <div className="bw-hero-copy">
+                <p className="bw-hero-kicker">A gentle building game for kids</p>
+                <h1 className="bw-hero-title">Blocky World</h1>
+                <p className="bw-hero-line">Tap. Build. Explore.</p>
+                <p className="bw-hero-sub">Dig blocks, stack them into anything, craft tools and dig for shiny ores. Watch the sun go down, then sleep in a bed you made.</p>
+                <div className="bw-hero-actions">
+                    <button type="button" className="bw-play-now" onClick={() => start('creative')}>Play now</button>
+                    <span className="bw-hero-note">Starts in Creative. Endless blocks.</span>
+                </div>
+                <ul className="bw-trust" aria-label="Safe for kids">
+                    <li>No ads</li><li>No chat</li><li>No monsters</li><li>Nothing to buy</li>
+                </ul>
+            </div>
+            <div className="bw-hero-art" aria-hidden="true">
+                <span className="bw-sun" /><span className="bw-cloud bw-cloud-a" /><span className="bw-cloud bw-cloud-b" />
+                <span className="bw-cube bw-c1" /><span className="bw-cube bw-c2" /><span className="bw-cube bw-c3" />
+                <span className="bw-cube bw-c4" /><span className="bw-cube bw-c5" /><span className="bw-cube bw-c6" />
+                <span className="bw-cube bw-c7" /><span className="bw-cube bw-c8" /><span className="bw-cube bw-c9" />
+                <span className="bw-cube bw-c10" /><span className="bw-cube bw-c11" /><span className="bw-cube bw-c12" />
+                <span className="bw-flag" /><span className="bw-ground" />
+            </div>
+        </header>
+        <div className="bw-stage" id="bw-game">
             <canvas
                 ref={canvasRef}
                 className="bw-canvas"
@@ -272,9 +292,9 @@ export function App() {
             </div>
 
             <div className="bw-actions">
-                <button type="button" className="bw-btn" {...hold(() => g()?.setMine(true), () => g()?.setMine(false))}><span>Mine</span></button>
-                <button type="button" className="bw-btn" onClick={() => { g()?.unlockAudio(); g()?.placeOnce(); }}><span>Place</span></button>
-                <button type="button" className="bw-btn" {...hold(() => g()?.setJump(true), () => g()?.setJump(false))}><span>Jump</span></button>
+                <button type="button" className="bw-btn bw-btn-mine" {...hold(() => g()?.setMine(true), () => g()?.setMine(false))}><span>Mine</span></button>
+                <button type="button" className="bw-btn bw-btn-place" onClick={() => { g()?.unlockAudio(); g()?.placeOnce(); }}><span>Place</span></button>
+                <button type="button" className="bw-btn bw-btn-jump" {...hold(() => g()?.setJump(true), () => g()?.setJump(false))}><span>Jump</span></button>
                 {bedNear ? <button type="button" className="bw-btn bw-btn-sleep" onClick={() => { g()?.unlockAudio(); g()?.sleep(); }}><span>Sleep</span></button> : null}
                 {isTouch ? <button type="button" className={`bw-btn${tiltOn ? ' bw-btn-on' : ''}`} onClick={toggleTilt}><span>Tilt</span></button> : null}
                 {mode === 'creative' ? <button type="button" className={`bw-btn${flying ? ' bw-btn-on' : ''}`} onClick={() => { g()?.toggleFly(); setFlying(g()?.isFlying() || false); }}><span>Fly</span></button> : null}
@@ -463,6 +483,7 @@ export function App() {
                 <div className="bw-start-card">
                     <p className="bw-start-title">Blocky World</p>
                     <p className="bw-start-sub">Dig, build, craft. The sun moves, so put up lamps before dark!</p>
+                    <p className="bw-step-label"><span>1</span> Pick a place</p>
                     <div className="bw-worlds" role="group" aria-label="World">
                         {WORLD_TYPES.map(t => (
                             <button key={t.id} type="button" className={`bw-world-btn${wtype === t.id ? ' bw-world-btn-on' : ''}`} onClick={() => setWtype(t.id)}>
@@ -470,7 +491,7 @@ export function App() {
                             </button>
                         ))}
                     </div>
-                    <p className="bw-start-mode">Who are you today?</p>
+                    <p className="bw-step-label"><span>2</span> Who are you today?</p>
                     <div className="bw-worlds" role="group" aria-label="Character">
                         {CHARACTERS.map(c => (
                             <button key={c.id} type="button" className={`bw-world-btn${charId === c.id ? ' bw-world-btn-on' : ''}`} onClick={() => { setCharId(c.id); g()?.setCharacter(c.id); }}>
@@ -478,14 +499,21 @@ export function App() {
                             </button>
                         ))}
                     </div>
-                    <FileButton variant="primary" onClick={() => start('creative')}>Creative</FileButton>
+                    <p className="bw-step-label"><span>3</span> Play</p>
+                    <FileButton variant="primary" className="bw-play-creative" onClick={() => start('creative')}>Creative</FileButton>
                     <p className="bw-start-mode">Endless blocks. Fly anywhere. Never get hurt.</p>
-                    <FileButton variant="secondary" onClick={() => start('survival')}>Survival</FileButton>
+                    <FileButton variant="secondary" className="bw-play-survival" onClick={() => start('survival')}>Survival</FileButton>
                     <p className="bw-start-mode">Mine blocks to collect them. Big falls cost hearts.</p>
-                    <FileButton variant="secondary" onClick={() => setSettingsOpen(true)}>Settings</FileButton>
+                    <FileButton variant="secondary" className="bw-start-settings" onClick={() => setSettingsOpen(true)}>Settings</FileButton>
+                    <p className="bw-start-safe">No ads. No chat. Nothing to buy.</p>
                 </div>
             </div> : null}
         </div>
+        <ol className="bw-first-steps" aria-label="First steps">
+            <li><strong>Move</strong><span>Use the round pad, or W A S D.</span></li>
+            <li><strong>Dig</strong><span>Hold Mine on the block in the middle.</span></li>
+            <li><strong>Build</strong><span>Pick a block below, then tap Place.</span></li>
+        </ol>
         <Group label="How to play" heading>
             <NumberedList items={[
                 'Pick a world first: Meadow, Snow, Desert, Island or a ready-built Town. Then pick who you are: your neighbours in Town wave and say hi. Pick a mode: Creative gives endless blocks and flying. Survival makes you mine blocks before you can place them.',
