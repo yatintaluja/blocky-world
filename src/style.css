@@ -298,3 +298,46 @@ button:focus-visible{outline:3px solid var(--bw-teal);outline-offset:2px}
   .bw-flag{left:72%;bottom:148px}
   .bw-cloud-a{top:52px}.bw-cloud-b{top:104px;right:8%}
 }
+
+/* ---- Dark mode: chrome, hero, menus, panels and HUD only.
+   The canvas world and its day/night scene lighting are untouched. ---- */
+[data-theme="dark"] body{background-image:radial-gradient(rgba(233,227,211,.07) 1.2px,transparent 1.3px)}
+[data-theme="dark"] .bw-hero{background:linear-gradient(180deg,#1b2119,#232b20);border-color:#4a5741;box-shadow:6px 6px 0 rgba(0,0,0,.55)}
+[data-theme="dark"] .bw-hero-kicker{color:#8fc7b8}
+[data-theme="dark"] .bw-hero-title{color:#e9e3d3}
+[data-theme="dark"] .bw-hero-line{color:#f09a76}
+[data-theme="dark"] .bw-hero-sub,[data-theme="dark"] .bw-hero-note{color:#c9c2ae}
+[data-theme="dark"] .bw-play-now{border-color:#2b2118;box-shadow:0 5px 0 rgba(0,0,0,.7)}
+[data-theme="dark"] .bw-trust li{background:#232b20;border-color:#4a5741;color:#e9e3d3}
+[data-theme="dark"] .bw-trust li:nth-child(2){background:#243325}
+[data-theme="dark"] .bw-trust li:nth-child(3){background:#1d3330}
+[data-theme="dark"] .bw-trust li:nth-child(4){background:#3a241c}
+[data-theme="dark"] .bw-hero-art{border-color:#4a5741;background:linear-gradient(180deg,#16241f 0 68%,#243325 68% 100%)}
+[data-theme="dark"] .bw-ground{background:repeating-linear-gradient(90deg,#3d5a34 0 26px,#334d2c 26px 52px);border-top-color:rgba(0,0,0,.6)}
+[data-theme="dark"] .bw-cloud{background:#2b3a2e;border-color:rgba(233,227,211,.35)}
+[data-theme="dark"] .bw-cloud::before{background:#2b3a2e}
+[data-theme="dark"] .bw-stage{border-color:#4a5741;box-shadow:6px 6px 0 rgba(0,0,0,.55)}
+[data-theme="dark"] .bw-panel,[data-theme="dark"] .bw-start-card{background:#1b2119;color:#e9e3d3;border-color:#4a5741;box-shadow:5px 5px 0 rgba(0,0,0,.55)}
+[data-theme="dark"] .bw-panel-text,[data-theme="dark"] .bw-start-sub,[data-theme="dark"] .bw-start-mode{color:#aeb8a4}
+[data-theme="dark"] .bw-start-title{color:#e9e3d3}
+[data-theme="dark"] .bw-recipe{border-top-color:#3a4433}
+[data-theme="dark"] .bw-code{background:#232b20;color:#e9e3d3}
+[data-theme="dark"] .bw-textarea{background:#12160f;color:#e9e3d3;border-color:#3a4433}
+[data-theme="dark"] .bw-err{color:#ff9c85}
+[data-theme="dark"] .bw-have{color:#8ed3a6}
+[data-theme="dark"] .bw-bag-count{color:#aeb8a4}
+[data-theme="dark"] .bw-step-label{color:#e9e3d3}
+[data-theme="dark"] .bw-step-label span{color:#2b2118;border-color:#2b2118}
+[data-theme="dark"] .bw-world-btn{background:#232b20;border-color:#4a5741}
+[data-theme="dark"] .bw-world-btn span{color:#e9e3d3}
+[data-theme="dark"] .bw-world-btn-on{background:#3a2f16;border-color:var(--gold)}
+[data-theme="dark"] .bw-play-survival{background:#243325!important;border-color:#4a5741!important;color:#e9e3d3!important}
+[data-theme="dark"] .bw-start-safe{color:#8fc7b8}
+[data-theme="dark"] .bw-first-steps li{background:#1b2119;border-color:#3a4433;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+[data-theme="dark"] .bw-first-steps li:nth-child(2){background:#243325}
+[data-theme="dark"] .bw-first-steps li:nth-child(3){background:#3a241c}
+[data-theme="dark"] .bw-first-steps strong{color:#e9e3d3}
+[data-theme="dark"] .bw-first-steps span{color:#aeb8a4}
+[data-theme="dark"] button:focus-visible{outline-color:var(--gold)}
+/* theme pick inside the menu panel sits clear of the game controls */
+.bw-panel .themepick-row{justify-content:flex-start;margin:10px 0 2px}

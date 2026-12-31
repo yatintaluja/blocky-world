@@ -3,8 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fdf3d8">
+<script>
+(function(){try{
+  var p=localStorage.getItem('blocky-theme')||'auto';
+  var dark=p==='dark'||(p==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var r=document.documentElement;
+  r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-pref',p);
+  r.style.colorScheme=dark?'dark':'light';
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#12160f':'#fdf3d8');
+}catch(e){}})();
+</script>
 <title>Blocky World</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%276%27 y=%2734%27 width=%2724%27 height=%2724%27 rx=%274%27 fill=%27%23c85a32%27/%3E%3Crect x=%2734%27 y=%2734%27 width=%2724%27 height=%2724%27 rx=%274%27 fill=%27%2314707a%27/%3E%3Crect x=%2720%27 y=%278%27 width=%2724%27 height=%2724%27 rx=%274%27 fill=%27%23f2a007%27/%3E%3C/svg%3E">
 <meta name="description" content="A kid-safe block-building game that runs in a browser tab. No monsters, no ads, nothing to buy.">
