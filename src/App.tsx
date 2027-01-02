@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CloseButton, Closing, CopyButton, FileButton, FileCard, Group, NumberedList } from './host';
+import { ThemeToggle } from './host/theme';
 import { startGame, HOTBAR_META, RECIPES, WORLD_TYPES, CHARACTERS, TOOLS, blockName, isOre, type GameHandle, type GameMode, type WorldType, type ToolId, type Tools } from './engine';
 
 export function App() {
@@ -242,6 +243,7 @@ export function App() {
     };
 
     return <FileCard>
+        <ThemeToggle />
         <header className="bw-hero">
             <div className="bw-hero-copy">
                 <p className="bw-hero-kicker">A gentle building game for kids</p>
@@ -342,6 +344,7 @@ export function App() {
                     <FileButton compact variant="secondary" onClick={() => { setCode(g()?.saveCode() || ''); setLoadErr(''); setSaveOpen(true); setMenuOpen(false); }}>Save and worlds</FileButton>
                     <FileButton compact variant="secondary" onClick={() => { setStarted(false); setMenuOpen(false); }}>Back to title</FileButton>
                 </div>
+                <ThemeToggle />
             </div> : null}
 
             {settingsOpen ? <div className="bw-panel" role="dialog" aria-label="Settings">
